@@ -17,6 +17,34 @@ Set `APP_URL` to the browser-facing origin. Register `APP_URL/api/auth/callback/
 
 The React frontend is a separate application. During development it proxies `/api` to port 8080. For production, set `FRONTEND_DIR` to the React build output or route frontend/API requests through a shared HTTPS origin. This repository does not include the React source or build output.
 
+## Makefile commands
+
+```sh
+make               # Download dependencies, run race tests, build bin/server
+make run           # Download dependencies, build, and start the server
+make start         # Start a previously built server
+make help          # Show all targets
+```
+
+`make` requires Go 1.24+ and the Go race detector requires a C compiler. It does not install a missing Go toolchain. For the hosting dashboard, use:
+
+| Setting | Command |
+| --- | --- |
+| Install | `make install` |
+| Build | `make build` |
+| Start | `make start` |
+
+The host must provide both Go and Make during the build. Environment variables entered in the dashboard are read directly; an `.env` file is optional. Local commands prefer `.env` in this directory, then `../.env` in the fullstack workspace. Override with `make run ENV_FILE=/path/to/.env`.
+
+If Go is unavailable but Docker is installed:
+
+```sh
+make docker-build
+make docker-run ENV_FILE=.env PORT=8080
+```
+
+The Docker build installs the Go toolchain inside its build image. On a Docker-capable hosting platform, select the repository's `Dockerfile` and set environment variables in the dashboard; manual install/build/start commands are unnecessary.
+
 ## Verify and build
 
 ```sh
