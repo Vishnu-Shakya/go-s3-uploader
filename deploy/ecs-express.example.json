@@ -1,0 +1,27 @@
+{
+  "serviceName": "go-s3-uploader",
+  "executionRoleArn": "arn:aws:iam::144057090277:role/REPLACE_EXECUTION_ROLE",
+  "infrastructureRoleArn": "arn:aws:iam::144057090277:role/REPLACE_INFRASTRUCTURE_ROLE",
+  "taskRoleArn": "arn:aws:iam::144057090277:role/REPLACE_S3_TASK_ROLE",
+  "healthCheckPath": "/healthz",
+  "cpu": "256",
+  "memory": "512",
+  "cpuArchitecture": "X86_64",
+  "primaryContainer": {
+    "image": "144057090277.dkr.ecr.ap-southeast-2.amazonaws.com/go-s3-uploader:REPLACE_COMMIT_SHA",
+    "containerPort": 8080,
+    "environment": [
+      { "name": "LISTEN_ADDR", "value": ":8080" },
+      { "name": "APP_URL", "value": "https://REPLACE_PUBLIC_APP_DOMAIN" },
+      { "name": "S3_BUCKET", "value": "REPLACE_BUCKET" },
+      { "name": "S3_REGION", "value": "REPLACE_BUCKET_REGION" },
+      { "name": "GOOGLE_CLIENT_ID", "value": "REPLACE_GOOGLE_CLIENT_ID" }
+    ],
+    "secrets": [
+      { "name": "GOOGLE_CLIENT_SECRET", "valueFrom": "arn:aws:ssm:ap-southeast-2:144057090277:parameter/go-s3-uploader/production/google-client-secret" },
+      { "name": "SESSION_SECRET", "valueFrom": "arn:aws:ssm:ap-southeast-2:144057090277:parameter/go-s3-uploader/production/session-secret" },
+      { "name": "AUTH_AUDIT_ENCRYPTION_KEY", "valueFrom": "arn:aws:ssm:ap-southeast-2:144057090277:parameter/go-s3-uploader/production/audit-encryption-key" }
+    ]
+  },
+  "scalingTarget": { "minTaskCount": 1, "maxTaskCount": 2, "autoScalingMetric": "AVERAGE_CPU", "autoScalingTargetValue": 60 }
+}

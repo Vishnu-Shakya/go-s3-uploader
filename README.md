@@ -17,6 +17,10 @@ Set `APP_URL` to the browser-facing origin. Register `APP_URL/api/auth/callback/
 
 The React frontend is a separate application. During development it proxies `/api` to port 8080. For production, set `FRONTEND_DIR` to the React build output or route frontend/API requests through a shared HTTPS origin. This repository does not include the React source or build output.
 
+## AWS Amplify deployment
+
+Amplify Gen 3 runs Node.js 24 builds and server-side compute; it cannot run this standalone Go binary. The Makefile can bootstrap Go during a build, but it does not provide an Amplify Gen 3 runtime for a standalone Go executable. Deploy this API as a container on ECS and use Amplify for the React frontend. See [the deployment fix and review checklist](deploy/README.md) for deployment `5y3c3gs3gl`, code mapping, and a container configuration template.
+
 ## Makefile commands
 
 ```sh
@@ -26,7 +30,7 @@ make start         # Start a previously built server
 make help          # Show all targets
 ```
 
-`make` requires Go 1.24+ and the Go race detector requires a C compiler. It does not install a missing Go toolchain. For the hosting dashboard, use:
+`make install` first reuses Go 1.24+ if available. Otherwise it downloads Go 1.27.5 from go.dev, verifies the pinned SHA-256 checksum, installs it in `.tools/go`, and then runs `go mod download`. No sudo is needed. All Make targets put `.tools/go/bin` on PATH automatically, including later invocations in a fresh shell. The installer supports Linux/macOS on amd64/arm64 and needs Make, curl, tar, and sha256sum or shasum. The Go race detector also requires a C compiler. For the hosting dashboard, use:
 
 | Setting | Command |
 | --- | --- |
@@ -34,7 +38,7 @@ make help          # Show all targets
 | Build | `make build` |
 | Start | `make start` |
 
-The host must provide both Go and Make during the build. Environment variables entered in the dashboard are read directly; an `.env` file is optional. Local commands prefer `.env` in this directory, then `../.env` in the fullstack workspace. Override with `make run ENV_FILE=/path/to/.env`.
+The host must provide Make and the installer tools; Go is installed automatically if missing. Outside Make, use `.tools/go/bin/go` or add that directory to PATH. Environment variables entered in the dashboard are read directly; an `.env` file is optional. Local commands prefer `.env` in this directory, then `../.env` in the fullstack workspace. Override with `make run ENV_FILE=/path/to/.env`.
 
 If Go is unavailable but Docker is installed:
 

@@ -5,3 +5,9 @@
 *.log
 coverage.out
 .DS_Store
+
+# Environment-specific deployment files may contain private configuration.
+/deploy/*.production.json
+
+# Downloaded local Go toolchain
+/.tools/
